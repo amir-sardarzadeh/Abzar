@@ -1,0 +1,15 @@
+// Starts SVG-Edit without the parts that save, open and store by themselves: Abzar does that.
+import Editor from './Editor.js';
+const ed = new Editor(document.getElementById('container')); ed.setConfig({ allowInitialUserOverride: false, noDefaultExtensions: true, extensions: ['ext-connector', 'ext-eyedropper', 'ext-grid', 'ext-markers', 'ext-panning', 'ext-shapes', 'ext-polystar', 'ext-layer_view'], userExtensions: [], no_save_warning: true, noStorageOnLoad: true, preventAllURLConfig: true, dimensions: [800, 600], initFill: { color: '3aa6a0', opacity: 1 }, initStroke: { width: 2, color: '000000', opacity: 1 } });
+const data = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => no(new Error('This picture could not be read.')); r.readAsDataURL(b); });
+const add = async (blob, name = '') => {
+  const C = ed.svgCanvas; if (blob.type.includes('svg') || /\.svg$/i.test(name)) { const e = C.importSvgString(await blob.text(), false, false, true); if (!e) throw new Error('This drawing could not be read.'); C.selectOnly([e]); return; }
+  const url = await data(blob), im = new Image(); await new Promise((ok, no) => { im.onload = ok; im.onerror = () => no(new Error('This picture could not be read.')); im.src = url; }); const { w, h } = C.getResolution(), k = Math.min(1, w * 0.9 / im.naturalWidth, h * 0.9 / im.naturalHeight), W = im.naturalWidth * k, H = im.naturalHeight * k;
+  const e = C.addSVGElementsFromJson({ element: 'image', attr: { x: (w - W) / 2, y: (h - H) / 2, width: W, height: H, id: C.getNextId(), style: 'pointer-events:inherit' } }); C.setHref(e, url); C.addCommandToHistory(new C.history.InsertElementCommand(e)); C.selectOnly([e]); ed.topPanel.updateContextPanel();
+};
+const open = async (blob, name) => { ed.svgCanvas.clear(); if (blob.type.includes('svg') || /\.svg$/i.test(name)) { try { ed.loadSvgString(await blob.text(), { noAlert: true }); } catch { throw new Error('This drawing could not be read.'); } } else { const im = await createImageBitmap(blob); ed.svgCanvas.setResolution(im.width, im.height); await add(blob, name); } ed.updateCanvas(true); ed.zoomImage(); ed.layersPanel.populateLayers(); ed.topPanel.updateTitle?.(name); };
+const save = () => { const C = ed.svgCanvas; C.clearSelection(); C.setSvgOption('images', 'embed'); C.setSvgOption('apply', true); return new Blob(['<?xml version="1.0" encoding="UTF-8"?>\n' + C.svgCanvasToString()], { type: 'image/svg+xml' }); };
+await ed.init(); await new Promise(r => { const t = setInterval(() => { if (ed.svgCanvas && document.getElementById('svgcanvas')) { clearInterval(t); r(); } }, 40); });
+document.getElementById('tool_editor_homepage')?.remove();
+for (const t of ['dragover', 'drop']) document.addEventListener(t, async e => { if (!e.dataTransfer?.types?.includes('Files')) return; e.preventDefault(); e.stopPropagation(); if (t === 'drop') for (const f of e.dataTransfer.files) if (f.type.startsWith('image')) await add(f, f.name).catch(() => {}); }, true);
+window.abzarEditor({ open, add, export: save }, () => { const u = ed.svgCanvas.undoMgr; return u.undoStack[u.undoStackPointer - 1] ?? null; });

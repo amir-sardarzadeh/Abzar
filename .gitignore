@@ -1,0 +1,5 @@
+# The finished packages are offered as releases
+installers/
+share/
+__pycache__/
+node_modules/

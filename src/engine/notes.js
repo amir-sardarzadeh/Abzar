@@ -1,0 +1,12 @@
+// What the comment page and the engine both need to know about comments.
+import { esc } from './core.js'; import { objectHtml } from './overlay.js';
+export const MARKS = ['Highlight', 'Underline', 'StrikeOut', 'Squiggly'];
+export const NAME = { Highlight: 'Highlight', Underline: 'Underlined', StrikeOut: 'Crossed out', Squiggly: 'Underlined', Text: 'Note', FreeText: 'Text on the page', Ink: 'Drawing', Line: 'Line', Square: 'Rectangle', Circle: 'Circle', Stamp: 'Stamp', Polygon: 'Shape', PolyLine: 'Line', Caret: 'Insertion', FileAttachment: 'Attached file' };
+export const STATES = { Accepted: 'Accepted', Rejected: 'Rejected', Completed: 'Done', Cancelled: 'Cancelled', None: '' };
+const stamp = (n, w, h) => { const c = esc(n.color || '#b01818'), [a, b] = String(n.label || 'APPROVED').split('\n'), big = Math.min(h * (b ? 0.42 : 0.56), w / Math.max(4, a.length) * 1.45); return `<div dir="auto" style="position:absolute;inset:0;box-sizing:border-box;border:${(h * 0.05).toFixed(2)}pt solid ${c};border-radius:${(h * 0.14).toFixed(2)}pt;background:color-mix(in srgb,${c} 9%,#fff);color:${c};display:flex;flex-direction:column;align-items:center;justify-content:center;font:700 ${big.toFixed(2)}pt/1.15 Arial,Tahoma,sans-serif;white-space:nowrap;overflow:hidden;text-align:center"><span>${esc(a)}</span>${b ? `<span style="font-size:${(h * 0.2).toFixed(2)}pt;font-weight:400">${esc(b)}</span>` : ''}</div>`; };
+// How a stamp or a text comment looks, in points
+export const noteHtml = n => { const w = n.rect[2] - n.rect[0], h = n.rect[3] - n.rect[1]; return n.type === 'Stamp' ? stamp(n, w, h) : `${n.fill ? `<div style="position:absolute;inset:0;background:${esc(n.fill)}"></div>` : ''}${objectHtml({ type: 'text', x: 2, y: 1, w: w - 4, h: h - 2, text: n.text, size: n.size || 12, color: n.color, font: 'Arial' })}`; };
+export function threads(notes) { // comments with their replies and their last state
+  const by = new Map(notes.map(n => [n.id, { ...n, replies: [], status: '' }])), top = []; for (const n of [...by.values()].sort((a, b) => (a.date || 0) - (b.date || 0))) { let p = n.irt && by.get(n.irt); for (let k = 0; p?.irt && by.get(p.irt) && k < 50; k++) p = by.get(p.irt); if (n.state !== undefined) { if (p && n.model !== 'Marked') p.status = n.state === 'None' ? '' : n.state; } else if (p && p !== n && !n.group) p.replies.push(n); else if (!n.group) top.push(n); }
+  return top.sort((a, b) => a.page - b.page || a.rect[1] - b.rect[1] || a.rect[0] - b.rect[0]);
+}

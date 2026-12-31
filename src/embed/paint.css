@@ -1,0 +1,2 @@
+/* Entries of miniPaint that need the internet, or that Abzar does itself */
+a[href^="http"],.logo{display:none!important}

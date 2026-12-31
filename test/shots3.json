@@ -1,0 +1,52 @@
+[
+[
+"s-home",
+"await abzar.go('home')",
+500
+],
+[
+"s-merge",
+"await abzar.go('pdf-merge',[IN+'/report.pdf',IN+'/photo.jpg',IN+'/report-fa.pdf']);await settle()",
+1500
+],
+[
+"s-edit",
+"await abzar.go('pdf-edit',[IN+'/report.pdf']);await settle();await wt(700);press('Rectangle');const L=$('.layer'),r=L.getBoundingClientRect();await drag(L,r.left+80,r.top+20,r.left+200,r.top+60)",
+900
+],
+[
+"s-trim",
+"await abzar.go('video-trim',[IN+'/clip.mp4']);await settle()",
+1500
+],
+[
+"s-text",
+"await abzar.go('video-text',[IN+'/clip.mp4']);await settle()",
+1200
+],
+[
+"s-sub",
+"await abzar.go('subtitle-edit',[IN+'/clip.mp4',IN+'/subs.srt']);await until(()=>$('.cue'))",
+1200
+],
+[
+"s-editor",
+"await abzar.go('video-editor',[IN+'/clip.mp4',IN+'/photo.jpg']);await until(()=>D().p.tracks[0].clips.length===2)",
+1500
+],
+[
+"s-settings",
+"await abzar.go('settings')",
+600
+],
+[
+"paper",
+"await abzar.go('pdf-scan',[IN+'/paper.jpg']);await until(()=>$('.quad'));return $$('.quad i').map(i=>[i.style.left,i.style.top].map(v=>+(parseFloat(v)/100).toFixed(3)))",
+900
+],
+[
+"paper-done",
+"const n=abzar.jobs.length;press('Make the PDF');await until(()=>abzar.jobs.length>n&&abzar.jobs[0].state==='done',40000);return abzar.jobs[0].results[0]",
+500
+]
+]
