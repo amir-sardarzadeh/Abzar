@@ -2,6 +2,12 @@
 
 One free app for the jobs that 123apps.com, iLovePDF, Clipchamp, Adobe Acrobat Pro and Microsoft Office are used for. No account, no limits, no uploads: your files stay on your computer.
 
+![The start page with all tools](pictures/home.png)
+
+| Video editor | Documents |
+|---|---|
+| ![The video editor](pictures/editor.png) | ![A Word file, open in Abzar](pictures/documents.png) |
+
 - **PDF**: merge, split, organise, compress, edit, sign, forms, watermark, page numbers, crop, redact, compare, repair, protect and unlock, PDF/A, OCR, translate, summarise, scan papers, and to and from Word, Excel, PowerPoint, pictures, HTML and Markdown
 - **Office**: documents, spreadsheets and presentations that read and write Word, Excel and PowerPoint files (ONLYOFFICE), diagrams that also open Visio files (draw.io), and a whiteboard (Excalidraw)
 - **PDF for the office**: review comments with answers and states, Bates numbers, headers and footers, bookmarks, links, attachments, forms that calculate, signing with a certificate and checking signatures, removing hidden information, a check before printing or for screen readers, booklets
@@ -100,6 +106,7 @@ On a Mac, use Command in place of Ctrl.
 
 ## Good to know
 
+- Version 1.4.1 was tried like this: every tool with every choice and nearly every kind of file on Windows 11; the main tools and all editors on fresh installations of Windows Server 2022 and 2025, Ubuntu 22.04 and 24.04, and on macOS 15 with an Apple and an Intel chip. Not tried: Windows 10, other versions of Linux and macOS, Microsoft Project (`.mpp`) files, and a real camera or microphone.
 - The app goes online in three cases only, always when you ask for it: downloading a part, downloading a big program, and turning a web address into a PDF. The picture editor, the drawing tool and the editors for documents and diagrams are programs of others; they run closed off, without the internet and without access to your files except the ones you open.
 - Results are saved next to the original file, never over it. Settings can name one folder for everything.
 - Word, Excel and PowerPoint files are converted with Microsoft Office when it is installed on Windows, or with LibreOffice when that is installed. Otherwise the app's own converter does it, also for old `.doc`, `.xls` and `.ppt` files and for OpenDocument files.
